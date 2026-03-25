@@ -82,7 +82,7 @@ public:
         for (size_t i = 0; i < MAX_AFR_CHANNELS; i++) {
             // enable RusEFI protocol
             afr[i].RusEfiTx = true;
-            afr[i].RusEfiTxDiag = true;
+            afr[i].RusEfiTxDiag = false;
             afr[i].RusEfiIdx = i;
 
             // Disable AemNet
@@ -97,7 +97,7 @@ public:
             egt[i].RusEfiIdx = i;
 
             // Enable AemNet
-            egt[i].AemNetTx = true;
+            egt[i].AemNetTx = false;
             egt[i].AemNetIdOffset = i;
         }
 

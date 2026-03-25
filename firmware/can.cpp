@@ -218,7 +218,13 @@ void InitCan()
 
 void SendRusefiFormat(uint8_t ch)
 {
-    auto baseAddress = WB_DATA_BASE_ADDR + 2 * configuration->afr[ch].RusEfiIdx;
+    // Fixed per-channel IDs:
+    // channel 0 -> 0x190
+    // channel 1 -> 0x191
+    auto messageId = WB_DATA_BASE_ADDR + ch;
+    // Keep diagnostic messages on a separate range to avoid colliding
+    // with standard channel data IDs.
+    auto diagMessageId = WB_DATA_BASE_ADDR + AFR_CHANNELS + ch;
 
     const auto& sampler = GetSampler(ch);
     const auto& heater = GetHeaterController(ch);
@@ -235,7 +241,7 @@ void SendRusefiFormat(uint8_t ch)
             lambda > 0.6f;
 
     if (configuration->afr[ch].RusEfiTx) {
-        CanTxTyped<wbo::StandardData> frame(baseAddress + 0);
+        CanTxTyped<wbo::StandardData> frame(messageId);
 
         // The same header is imported by the ECU and checked against this data in the frame
         frame.get().Version = RUSEFI_WIDEBAND_VERSION;
@@ -251,7 +257,7 @@ void SendRusefiFormat(uint8_t ch)
     }
 
     if (configuration->afr[ch].RusEfiTxDiag) {
-        CanTxTyped<wbo::DiagData> frame(baseAddress + 1);;
+        CanTxTyped<wbo::DiagData> frame(diagMessageId);
 
         frame.get().Esr = sampler.GetSensorInternalResistance();
         frame.get().NernstDc = nernstDc * 1000;
